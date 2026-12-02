@@ -64,12 +64,23 @@ svg{width:20px;height:20px;flex:none}
 .carousel img[data-position="1"]{transform:translateX(15%) scale(.84) rotate(6deg);opacity:.72}
 .carousel img[data-position="2"]{transform:translateX(-15%) scale(.84) rotate(-6deg);opacity:.72}
 .carousel .rotation{width:auto;padding:0 8px;color:var(--body);font:inherit;font-size:14px}
-.carousel .rotation::after{content:none}
 @media(prefers-reduced-motion:reduce){.carousel .stacked img{transition:none}}
 .carousel .dots[hidden]{display:none}
 .dots button{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
-.dots button::after{content:"";width:10px;height:10px;border-radius:50%;background:#BDBDBD}
-.dots button[aria-current="true"]::after{background:var(--night);width:28px;border-radius:5px}
+.dots [data-slide]::after{
+  content:"";width:28px;height:10px;background:#949494;
+  clip-path:inset(0 9px round 999px);
+  transition:clip-path .26s cubic-bezier(.16,1,.3,1),background-color .16s ease,transform .14s ease
+}
+.dots [data-slide][aria-current="true"]::after{background:var(--night);clip-path:inset(0 round 999px)}
+@media(hover:hover){
+  .dots [data-slide]:hover:not([aria-current="true"])::after{background:var(--muted);clip-path:inset(0 6px round 999px)}
+}
+.dots [data-slide]:active::after{transform:scale(.85)}
+@media(prefers-reduced-motion:reduce){
+  .dots [data-slide]::after{transition:none}
+  .dots [data-slide]:active::after{transform:none}
+}
 .dots button:focus-visible{outline:2px solid var(--night);outline-offset:2px;border-radius:8px}
 
 /* section heads */

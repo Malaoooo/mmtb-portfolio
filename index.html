@@ -56,14 +56,14 @@ svg{width:20px;height:20px;flex:none}
 .hero p.intro{font-size:17px;max-width:480px}
 .hero .ctas{display:flex;gap:14px;margin-top:28px;flex-wrap:wrap}
 .carousel .media{aspect-ratio:4/5;max-height:520px}
-.dots{display:flex;gap:10px;justify-content:center;margin-top:16px}
+.dots{display:flex;gap:0;justify-content:center;margin-top:16px}
 .carousel img[hidden]{display:none}
 .carousel .stacked{position:relative;isolation:isolate;overflow:visible;background:transparent}
 .carousel .stacked img{position:absolute;inset:0 9%;width:82%;border-radius:var(--r);transition:transform .4s ease,opacity .4s ease}
 .carousel img[data-position="0"]{z-index:2;box-shadow:0 12px 24px #1113}
 .carousel img[data-position="1"]{transform:translateX(15%) scale(.84) rotate(6deg);opacity:.72}
 .carousel img[data-position="2"]{transform:translateX(-15%) scale(.84) rotate(-6deg);opacity:.72}
-.carousel .rotation{width:auto;padding:0 8px;color:var(--body);font:inherit;font-size:14px}
+.carousel .rotation{width:auto;margin-inline-start:10px;padding:0 8px;color:var(--body);font:inherit;font-size:14px}
 @media(prefers-reduced-motion:reduce){.carousel .stacked img{transition:none}}
 .carousel .dots[hidden]{display:none}
 .dots button{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer}

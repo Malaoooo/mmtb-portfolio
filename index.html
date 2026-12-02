@@ -58,6 +58,14 @@ svg{width:20px;height:20px;flex:none}
 .carousel .media{aspect-ratio:4/5;max-height:520px}
 .dots{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .carousel img[hidden]{display:none}
+.carousel .stacked{position:relative;isolation:isolate;overflow:visible;background:transparent}
+.carousel .stacked img{position:absolute;inset:0 9%;width:82%;border-radius:var(--r);transition:transform .4s ease,opacity .4s ease}
+.carousel img[data-position="0"]{z-index:2;box-shadow:0 12px 24px #1113}
+.carousel img[data-position="1"]{transform:translateX(15%) scale(.84) rotate(6deg);opacity:.72}
+.carousel img[data-position="2"]{transform:translateX(-15%) scale(.84) rotate(-6deg);opacity:.72}
+.carousel .rotation{width:auto;padding:0 8px;color:var(--body);font:inherit;font-size:14px}
+.carousel .rotation::after{content:none}
+@media(prefers-reduced-motion:reduce){.carousel .stacked img{transition:none}}
 .carousel .dots[hidden]{display:none}
 .dots button{display:grid;place-items:center;width:44px;height:44px;border:0;background:transparent;cursor:pointer}
 .dots button::after{content:"";width:10px;height:10px;border-radius:50%;background:#BDBDBD}
@@ -214,10 +222,11 @@ input:focus,textarea:focus{outline:3px solid #FFC83D;outline-offset:2px;border-c
 <div class="ctas"><a class="btn btn-primary" href="projects.html">View my projects <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a><a class="btn btn-secondary" href="resume.html">Read my resume</a></div></div>
 <div class="carousel" aria-roledescription="carousel" aria-label="Featured images"><div class="media"><img src="img/photo.png" alt="Michie playing electric guitar on stage under purple lights"><img src="img/pool.jpg" alt="Michie holding a cue beside a pool table" hidden>
 <img src="img/portrait.jpg" alt="Michie holding a drink beneath a wall light" hidden></div>
-<div class="dots" role="group" aria-label="Choose a photo" hidden>
-  <button type="button" aria-label="Show guitar photo" aria-current="true"></button>
-  <button type="button" aria-label="Show pool photo"></button>
-  <button type="button" aria-label="Show portrait"></button>
+<div class="dots" role="group" aria-label="Slideshow controls" hidden>
+  <button type="button" data-slide aria-label="Show guitar photo" aria-current="true"></button>
+  <button type="button" data-slide aria-label="Show pool photo"></button>
+  <button type="button" data-slide aria-label="Show portrait"></button>
+  <button type="button" class="rotation" aria-label="Pause slideshow">Pause</button>
 </div></div>
 </div></section>
 <section class="section tint"><div class="wrap">
@@ -234,19 +243,58 @@ input:focus,textarea:focus{outline:3px solid #FFC83D;outline-offset:2px;border-c
 <script>
 {
   const carousel = document.querySelector('.carousel');
-  const slides = carousel.querySelectorAll('.media img');
+  const media = carousel.querySelector('.media');
+  const slides = Array.from(media.querySelectorAll('img'));
   const controls = carousel.querySelector('.dots');
-  const buttons = controls.querySelectorAll('button');
+  const buttons = controls.querySelectorAll('[data-slide]');
+  const rotation = controls.querySelector('.rotation');
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let active = 0;
+  let paused = motion.matches;
+  let timer;
 
-  buttons.forEach((button, selected) => {
+  function showSlide(selected) {
+    active = selected;
+    slides.forEach((slide, index) => {
+      const position = (index - active + slides.length) % slides.length;
+      slide.dataset.position = position;
+      slide.setAttribute('aria-hidden', String(position !== 0));
+      buttons[index].setAttribute('aria-current', String(position === 0));
+    });
+  }
+
+  function updateRotation() {
+    clearInterval(timer);
+    rotation.textContent = paused ? 'Play' : 'Pause';
+    rotation.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+    if (!paused && !carousel.matches(':hover, :focus-within') && !document.hidden) {
+      timer = setInterval(() => showSlide((active + 1) % slides.length), 5000);
+    }
+  }
+
+  buttons.forEach((button, index) => {
     button.addEventListener('click', () => {
-      slides.forEach((slide, index) => {
-        slide.hidden = index !== selected;
-        buttons[index].setAttribute('aria-current', index === selected ? 'true' : 'false');
-      });
+      showSlide(index);
+      updateRotation();
     });
   });
+  rotation.addEventListener('click', () => {
+    paused = !paused;
+    updateRotation();
+  });
+  ['pointerenter', 'pointerleave', 'focusin'].forEach(event => carousel.addEventListener(event, updateRotation));
+  carousel.addEventListener('focusout', () => setTimeout(updateRotation, 0));
+  document.addEventListener('visibilitychange', updateRotation);
+  motion.addEventListener('change', event => {
+    paused = event.matches;
+    updateRotation();
+  });
+
+  showSlide(0);
+  slides.forEach(slide => { slide.hidden = false; });
+  media.classList.add('stacked');
   controls.hidden = false;
+  updateRotation();
 }
 (function(){var nav=document.querySelector('.nav'),btn=document.querySelector('.menu-btn');
 if(!nav||!btn)return;btn.setAttribute('aria-expanded','false');
